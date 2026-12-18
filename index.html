@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lily ── 凝練指藝美甲誌</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Noto+Sans+TC:wght@300;400;500&family=Noto+Serif+TC:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg: #FAF8F5; --ink: #241F1C; --taupe: #9C8778; --stone: #665E57;
+      --line: rgba(36, 31, 28, 0.14); --surface: #F3EFE9;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+      background: var(--bg); color: var(--ink); font-family: "Noto Sans TC", sans-serif;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; width: 100%; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(250, 248, 245, 0.95); border-bottom: 1px solid var(--line);
+    }
+    .header-inner { height: 76px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { text-decoration: none; color: var(--ink); display: flex; flex-direction: column; }
+    .brand-en { font-family: "Cormorant Garamond", serif; font-size: 30px; line-height: 1; }
+    .brand-sub { font-size: 11px; letter-spacing: 0.25em; color: var(--taupe); margin-top: 4px; }
+    .header-actions { display: flex; gap: 10px; align-items: center; }
+    .icon-btn {
+      width: 36px; height: 36px; border: 1px solid var(--line);
+      display: inline-flex; align-items: center; justify-content: center; color: var(--ink); text-decoration: none;
+    }
+    .ig-btn {
+      padding: 9px 16px; background: var(--ink); color: var(--bg); text-decoration: none;
+      font-size: 12px; letter-spacing: 0.16em; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .hero {
+      padding: 52px 0 38px; border-bottom: 1px solid var(--line);
+      display: grid; grid-template-columns: 2fr 1fr; gap: 28px; align-items: end;
+    }
+    .hero-kicker { font-size: 12px; letter-spacing: 0.28em; color: var(--taupe); margin: 0 0 10px; }
+    .hero h1 { font-family: "Noto Serif TC", serif; font-size: 52px; font-weight: 500; margin: 0; line-height: 1.15; }
+    .hero-desc { border-left: 1px solid var(--line); padding-left: 24px; color: var(--stone); font-size: 14px; line-height: 1.8; margin: 0; }
+    nav.filters {
+      position: sticky; top: 76px; z-index: 15;
+      background: var(--bg); border-bottom: 1px solid var(--line); padding: 12px 0;
+    }
+    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .filter-tab {
+      padding: 6px 14px; font-size: 12px; letter-spacing: 0.14em;
+      border: 1px solid var(--line); background: transparent; color: var(--stone); cursor: pointer;
+    }
+    .filter-tab.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    main { flex: 1; padding: 36px 0 56px; }
+    .works-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+    .work-card { border: 1px solid var(--line); background: var(--bg); cursor: pointer; display: flex; flex-direction: column; }
+    .work-thumb { aspect-ratio: 4 / 5; background: var(--surface); overflow: hidden; }
+    .work-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .work-meta {
+      padding: 16px; border-top: 1px solid var(--line);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .work-cat { font-size: 11px; letter-spacing: 0.18em; color: var(--taupe); margin: 0 0 4px; }
+    .work-title { font-family: "Noto Serif TC", serif; font-size: 17px; margin: 0; }
+    .work-more { font-size: 12px; color: var(--stone); white-space: nowrap; }
+    .lightbox {
+      position: fixed; inset: 0; z-index: 50; display: none;
+      background: rgba(36, 31, 28, 0.85); align-items: center; justify-content: center; padding: 20px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-panel {
+      position: relative; width: 100%; max-width: 980px; background: var(--bg);
+      border: 1px solid var(--line); display: grid; grid-template-columns: 1.2fr 1fr; max-height: 90vh; overflow: auto;
+    }
+    .lightbox-close {
+      position: absolute; top: 12px; right: 12px; z-index: 2;
+      width: 38px; height: 38px; border: 1px solid var(--line); background: var(--bg); cursor: pointer;
+    }
+    .lightbox-img-wrap { background: var(--surface); min-height: 360px; }
+    .lightbox-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .lightbox-body { padding: 28px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; }
+    .cta-btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 13px 18px; background: var(--ink); color: var(--bg); text-decoration: none; font-size: 12px; letter-spacing: 0.18em;
+    }
+    .toast {
+      position: fixed; right: 20px; bottom: 20px; z-index: 60; display: none;
+      max-width: 340px; padding: 12px 16px; background: var(--ink); color: var(--bg); font-size: 12px;
+    }
+    .toast.show { display: block; }
+    .toast a { color: #d8c8bc; display: inline-block; margin-top: 6px; }
+    footer { background: var(--surface); border-top: 1px solid var(--line); padding: 28px 0; font-size: 12px; color: var(--stone); }
+    .footer-inner { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: flex-end; }
+    @media (max-width: 900px) {
+      .hero, .lightbox-panel { grid-template-columns: 1fr; }
+      .hero-desc { border-left: 0; border-top: 1px solid var(--line); padding: 16px 0 0; }
+      .works-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .works-grid { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 38px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <a href="#" class="brand">
+        <span class="brand-en">Lily</span>
+        <span class="brand-sub">COLLECTION · 作品集</span>
+      </a>
+      <div class="header-actions">
+        <a href="https://www.facebook.com/lily.yan.361888" target="_blank" rel="noopener noreferrer" class="icon-btn" aria-label="Facebook">
+          <i class="fa-brands fa-facebook-f"></i>
+        </a>
+        <a id="header-ig-booking" href="https://ig.me/m/lilyyan2018" target="_blank" rel="noopener noreferrer" class="ig-btn">
+          <i class="fa-brands fa-instagram"></i><span>IG 預約</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <section class="container hero">
+    <div>
+      <p class="hero-kicker">HAUTE COUTURE NAIL EDITORIAL · COLLECTION</p>
+      <h1>凝練指藝</h1>
+    </div>
+    <p class="hero-desc">Lily 個人美甲作品誌（西門／捷運西門站 6 號出口預約導流頁）。以凝練指藝雕琢每一筆線條、色彩與光影比例；完整作品與最新動態請見 IG。</p>
+  </section>
+
+  <nav class="filters" aria-label="作品風格分類">
+    <div class="container filter-row" id="filter-tabs">
+      <button type="button" class="filter-tab active" data-filter="all" onclick="filterWorks('all')">全部款式</button>
+      <button type="button" class="filter-tab" data-filter="french" onclick="filterWorks('french')">立體法式</button>
+      <button type="button" class="filter-tab" data-filter="handpainted" onclick="filterWorks('handpainted')">手繪設計</button>
+      <button type="button" class="filter-tab" data-filter="minimal" onclick="filterWorks('minimal')">簡約氣質</button>
+      <button type="button" class="filter-tab" data-filter="cateye" onclick="filterWorks('cateye')">貓眼系列</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div id="works-grid" class="works-grid"></div>
+  </main>
+
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" onclick="handleBackdropClick(event)">
+    <div class="lightbox-panel">
+      <button type="button" class="lightbox-close" onclick="closeLightbox()" aria-label="關閉">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="lightbox-img-wrap"><img id="lightbox-img" src="" alt=""></div>
+      <div class="lightbox-body">
+        <div>
+          <div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:16px;">
+            <span id="lightbox-category" style="font-size:12px;letter-spacing:0.2em;color:var(--taupe);"></span>
+            <span id="lightbox-index" style="font-size:12px;color:var(--stone);"></span>
+          </div>
+          <h2 id="lightbox-title" style="font-family:'Noto Serif TC',serif;font-size:28px;margin:0 0 12px;font-weight:500;"></h2>
+          <p id="lightbox-desc" style="color:var(--stone);font-size:14px;line-height:1.7;margin:0 0 16px;"></p>
+          <ul id="lightbox-notes" style="list-style:none;padding:12px 0 0;margin:0;border-top:1px solid var(--line);font-size:12px;color:var(--ink);"></ul>
+        </div>
+        <div style="border-top:1px solid var(--line);padding-top:16px;">
+          <a id="lightbox-booking-link" href="https://ig.me/m/lilyyan2018" target="_blank" rel="noopener noreferrer" class="cta-btn">
+            <i class="fa-brands fa-instagram"></i><span>以此款式洽詢 IG 預約</span>
+          </a>
+          <p style="font-size:11px;color:var(--stone);margin:10px 0 0;">點擊後會自動複製預約文案並開啟 IG 小盒子（@lilyyan2018）；客製報價、建構與保養另行計費。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="ig-toast" class="toast">
+    <div id="ig-toast-text"></div>
+    <a href="https://www.instagram.com/lilyyan2018/" target="_blank" rel="noopener noreferrer">若未開啟私訊，點此前往 @lilyyan2018 主頁</a>
+  </div>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--ink);">Lily</div>
+        <div>※ 客製設計報價、延甲／建構與手足保養項目皆另行計費，依實際指況與需求確認。</div>
+      </div>
+      <a href="https://www.instagram.com/lilyyan2018/" target="_blank" rel="noopener noreferrer" style="color:inherit;">@lilyyan2018</a>
+    </div>
+  </footer>
+
+  <script>
+    const IG_HANDLE = "lilyyan2018";
+    const IG_DM_URL = `https://ig.me/m/${IG_HANDLE}`;
+    const IG_TRACK_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycby3de5AkZDEm9u5Gbc1EgMpsXbIOK8DRlf-9UAtu0auIcckR17mIwii4Oh34urTjfXkfw/exec";
+
+    // 若你之後把照片移進 assets/，把 "./" 改成 "./assets/" 即可
+    const IMG_BASE = "./";
+
+    const portfolioWorks = [
+      {
+        id: 1, code: "#01", title: "黑白珍珠立體飾品款", category: "french", categoryLabel: "立體法式",
+        files: ["463478438_18283842538211201_2590257722035512090_n.jpg", "464229691_18284487595211201_4186496353688512602_n.jpg"],
+        desc: "俐落黑白對比結合珍珠與立體飾品細節，兼具個性與精緻度。",
+        notes: ["自動輪播多角度", "客製報價、建構與保養另行計費"]
+      },
+      {
+        id: 2, code: "#02", title: "乳牛斑點透膚立體鑽飾", category: "handpainted", categoryLabel: "手繪設計",
+        files: ["464229691_18284487595211201_4186496353688512602_n.jpg", "468697114_18289158685211201_5262544093334915921_n.jpg"],
+        desc: "清透底色搭配手繪斑點與立體晶鑽點綴，辨識度高。",
+        notes: ["自動輪播多角度", "客製報價、建構與保養另行計費"]
+      },
+      {
+        id: 3, code: "#03", title: "正紅立體蝴蝶結與晶鑽", category: "french", categoryLabel: "立體法式",
+        files: ["483804462_18300794419211201_1901728050697865008_n.jpg", "503158559_18309807910211201_883950386148989997_n.jpg"],
+        desc: "顯白正紅搭配立體蝴蝶結與金屬光澤，適合節慶與約會。",
+        notes: ["自動輪播多角度", "客製報價、建構與保養另行計費"]
+      },
+      {
+        id: 4, code: "#04", title: "凝練指藝氣質款式", category: "minimal", categoryLabel: "簡約氣質",
+        files: ["508194651_18311185426211201_7186546904671352859_n.jpg", "530899168_18317470732211201_2325669329396541059_n.jpg"],
+        desc: "自然透感與乾淨線條，日常百搭。",
+        notes: ["自動輪播多角度", "客製報價、建構與保養另行計費"]
+      },
+      {
+        id: 5, code: "#05", title: "凝練指藝光澤設計", category: "cateye", categoryLabel: "貓眼系列",
+        files: ["535868309_18318230764211201_5167369608531875743_n.jpg", "483804462_18300794419211201_1901728050697865008_n.jpg"],
+        desc: "細膩光影與層次變化，依指型與客製需求調整。",
+        notes: ["自動輪播多角度", "客製報價、建構與保養另行計費"]
+      }
+    ];
+
+    let currentFilter = "all", activeWork = null, carouselTimers = [], lastTrackAt = 0;
+
+    function fallbackSvg(title) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="750"><rect width="100%" height="100%" fill="#F3EFE9"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#665E57" font-size="22">${title}</text></svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    function setImg(img, file, title) {
+      img.onerror = () => { img.onerror = null; img.src = fallbackSvg(title); };
+      img.src = IMG_BASE + encodeURIComponent(file);
+    }
+
+    function getId(key, prefix, store) {
+      let v = store.getItem(key);
+      if (!v) { v = prefix + Math.random().toString(36).slice(2, 10); store.setItem(key, v); }
+      return v;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("ig-toast");
+      document.getElementById("ig-toast-text").textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 6000);
+    }
+
+    function sendEvent(eventName, extra = {}) {
+      if (!IG_TRACK_WEBHOOK_URL.includes("/exec")) return;
+      const payload = JSON.stringify({
+        event: eventName,
+        channel: extra.channel || "instagram",
+        ig_handle: IG_HANDLE,
+        source: extra.source || "",
+        work_code: extra.work_code || "",
+        work_title: extra.work_title || "",
+        visitor_id: getId("lilynail_vid", "v_", localStorage),
+        session_id: getId("lilynail_sid", "s_", sessionStorage),
+        page_url: location.href,
+        referrer: document.referrer || "direct",
+        ts: new Date().toISOString()
+      });
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon(IG_TRACK_WEBHOOK_URL, new Blob([payload], { type: "text/plain;charset=UTF-8" }));
+      } else {
+        fetch(IG_TRACK_WEBHOOK_URL, { method: "POST", mode: "no-cors", body: payload, keepalive: true }).catch(() => {});
+      }
+    }
+
+    function trackIgBookingClick(source, workCode, workTitle) {
+      const now = Date.now();
+      if (now - lastTrackAt < 1200) return;
+      lastTrackAt = now;
+      sendEvent("ig_booking_click", { channel: "instagram", source, work_code: workCode || "", work_title: workTitle || "一般美甲諮詢" });
+      const msg = `您好 Lily，想透過 IG 預約美甲（參考款式：${workCode ? workCode + " " : ""}${workTitle}）；期望日期／時段：____；了解客製報價、建構與保養另行計費。`;
+      navigator.clipboard?.writeText(msg).catch(() => {});
+      showToast(`已複製預約文案（${workTitle}），請在 IG 小盒子貼上傳送。`);
+    }
+
+    function renderWorks() {
+      carouselTimers.forEach(clearInterval);
+      carouselTimers = [];
+      const grid = document.getElementById("works-grid");
+      const list = currentFilter === "all" ? portfolioWorks : portfolioWorks.filter(w => w.category === currentFilter);
+      grid.innerHTML = list.map(w => `
+        <article class="work-card" onclick="openLightbox(${w.id})">
+          <div class="work-thumb"><img id="card-img-${w.id}" alt="${w.title}"></div>
+          <div class="work-meta">
+            <div>
+              <p class="work-cat">${w.code} · ${w.categoryLabel}</p>
+              <h3 class="work-title">${w.title}</h3>
+            </div>
+            <span class="work-more">查看</span>
+          </div>
+        </article>
+      `).join("");
+      list.forEach((w, idx) => {
+        const img = document.getElementById(`card-img-${w.id}`);
+        if (img) setImg(img, w.files[0], w.title);
+        if (w.files.length > 1) {
+          let i = 0;
+          carouselTimers.push(setInterval(() => {
+            if (document.hidden || activeWork) return;
+            i = (i + 1) % w.files.length;
+            const el = document.getElementById(`card-img-${w.id}`);
+            if (el) setImg(el, w.files[i], w.title);
+          }, 3400 + idx * 350));
+        }
+      });
+    }
+
+    function filterWorks(cat) {
+      currentFilter = cat;
+      document.querySelectorAll(".filter-tab").forEach(btn => btn.classList.toggle("active", btn.dataset.filter === cat));
+      renderWorks();
+    }
+
+    function openLightbox(id) {
+      const w = portfolioWorks.find(x => x.id === id);
+      if (!w) return;
+      activeWork = w;
+      setImg(document.getElementById("lightbox-img"), w.files[0], w.title);
+      document.getElementById("lightbox-category").textContent = w.categoryLabel;
+      document.getElementById("lightbox-index").textContent = w.code;
+      document.getElementById("lightbox-title").textContent = w.title;
+      document.getElementById("lightbox-desc").textContent = w.desc;
+      document.getElementById("lightbox-notes").innerHTML = w.notes.map(n => `<li>· ${n}</li>`).join("");
+      const link = document.getElementById("lightbox-booking-link");
+      link.href = IG_DM_URL;
+      link.dataset.workCode = w.code;
+      link.dataset.workTitle = w.title;
+      document.getElementById("lightbox").classList.add("open");
+    }
+
+    function closeLightbox() { activeWork = null; document.getElementById("lightbox").classList.remove("open"); }
+    function handleBackdropClick(e) { if (e.target && e.target.id === "lightbox") closeLightbox(); }
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && activeWork) closeLightbox(); });
+
+    document.getElementById("header-ig-booking").addEventListener("click", () => trackIgBookingClick("header", "", "一般美甲諮詢"));
+    document.getElementById("lightbox-booking-link").addEventListener("click", e => {
+      const el = e.currentTarget;
+      trackIgBookingClick("lightbox", el.dataset.workCode || "", el.dataset.workTitle || "一般美甲諮詢");
+    });
+
+    renderWorks();
+    if (!sessionStorage.getItem("lilynail_pv_sent")) {
+      sessionStorage.setItem("lilynail_pv_sent", "1");
+      sendEvent("page_view", { channel: "portal", source: "portal" });
+    }
+  </script>
+</body>
+</html>
